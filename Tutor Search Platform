@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(TutorSearchApp());
+
+class TutorSearchApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Tutor Search Platform',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: TutorSearchPage(),
+    );
+  }
+}
+
+class Tutor {
+  final String name;
+  final String subject;
+  final String location;
+  final double rating;
+
+  Tutor({
+    required this.name,
+    required this.subject,
+    required this.location,
+    required this.rating,
+  });
+}
+
+class TutorSearchPage extends StatefulWidget {
+  @override
+  _TutorSearchPageState createState() => _TutorSearchPageState();
+}
+
+class _TutorSearchPageState extends State<TutorSearchPage> {
+  List<Tutor> tutors = [
+    Tutor(name: 'Alice Johnson', subject: 'Mathematics', location: 'New York', rating: 4.8),
+    Tutor(name: 'Bob Smith', subject: 'Physics', location: 'Los Angeles', rating: 4.5),
+    Tutor(name: 'Carol Williams', subject: 'English', location: 'Chicago', rating: 4.9),
+    Tutor(name: 'David Brown', subject: 'Chemistry', location: 'Houston', rating: 4.6),
+    Tutor(name: 'Eva Davis', subject: 'Biology', location: 'Phoenix', rating: 4.7),
+  ];
+
+  String searchQuery = '';
+
+  @override
+  Widget build(BuildContext context) {
+    List<Tutor> filteredTutors = tutors.where((tutor) {
+      final queryLower = searchQuery.toLowerCase();
+      return tutor.name.toLowerCase().contains(queryLower) ||
+          tutor.subject.toLowerCase().contains(queryLower) ||
+          tutor.location.toLowerCase().contains(queryLower);
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Find Your Tutor'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              decoration: InputDecoration(
+                labelText: 'Search by name, subject, or location',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  searchQuery = value;
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: filteredTutors.length,
+              itemBuilder: (context, index) {
+                final tutor = filteredTutors[index];
+                return Card(
+                  margin: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      child: Text(tutor.name[0]),
+                    ),
+                    title: Text(tutor.name),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Subject: ${tutor.subject}'),
+                        Text('Location: ${tutor.location}'),
+                        Row(
+                          children: [
+                            Icon(Icons.star, color: Colors.amber, size: 16),
+                            SizedBox(width: 4),
+                            Text('${tutor.rating}'),
+                          ],
+                        ),
+                      ],
+                    ),
+                    trailing: ElevatedButton(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Contact ${tutor.name}')),
+                        );
+                      },
+                      child: Text('Contact'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
